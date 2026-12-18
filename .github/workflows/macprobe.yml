@@ -1,0 +1,25 @@
+name: macprobe
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe
+        run: |
+          sw_vers || true
+          xcodebuild -version || true
+          echo "probe $(date -u)" > MAC.txt
+          git config user.name "ipa-bot"
+          git config user.email "ipa-bot@users.noreply.github.com"
+          git pull --rebase origin main || true
+          git add MAC.txt
+          git commit -m "macprobe [skip ci]" || true
+          git push || true
