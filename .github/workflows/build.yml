@@ -1,0 +1,95 @@
+name: build
+
+on:
+  push:
+    paths-ignore:
+      - 'dist/**'
+      - '**/*.md'
+      - 'Resources/flow.html'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FLOW_URL: https://aka.doubaocdn.com/s/xS4ULTHoE6
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch page source
+        run: |
+          set -e
+          mkdir -p Resources
+          curl -fsSL "$FLOW_URL" -o Resources/flow.html
+          SIZE=$(wc -c < Resources/flow.html | tr -d ' ')
+          echo "flow.html = $SIZE bytes"
+          if [ "$SIZE" -lt 20000 ]; then echo "too small"; head -c 200 Resources/flow.html; exit 1; fi
+          git config user.name "ipa-bot"
+          git config user.email "ipa-bot@users.noreply.github.com"
+          git add -f Resources/flow.html
+          git commit -m "add flow.html [skip ci]" || true
+          git push || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flow-html
+          path: Resources/flow.html
+          if-no-files-found: error
+
+  build:
+    needs: prep
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: flow-html
+          path: Resources
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate app icons
+        run: |
+          python3 -m pip install --quiet --user pillow
+          python3 tools/make_icons.py
+          ls -l Resources/Assets.xcassets/AppIcon.appiconset
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build without codesign
+        run: |
+          xcodebuild \
+            -project WeddingFlow.xcodeproj \
+            -scheme WeddingFlow \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package ipa
+        run: |
+          set -e
+          APP="build/Build/Products/Release-iphoneos/WeddingFlow.app"
+          ls -la "$APP"
+          file "$APP/WeddingFlow"
+          mkdir -p dist out/Payload
+          cp -R "$APP" out/Payload/
+          ( cd out && zip -qry ../dist/wedding-flow-unsigned.ipa Payload )
+          ls -la dist
+          shasum -a 256 dist/wedding-flow-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wedding-flow-unsigned-ipa
+          path: dist/wedding-flow-unsigned.ipa
+          if-no-files-found: error
+      - name: Commit ipa
+        run: |
+          set -e
+          git config user.name "ipa-bot"
+          git config user.email "ipa-bot@users.noreply.github.com"
+          git pull --rebase origin main || true
+          git add -f dist/wedding-flow-unsigned.ipa
+          git commit -m "build: unsigned ipa [skip ci]" || echo "nothing to commit"
+          git push || echo "push skipped"
