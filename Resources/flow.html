@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="婚礼流程">
+<link rel="apple-touch-icon" sizes="180x180" href="https://aka.doubaocdn.com/s/E6vIh2FwT9">
+<link rel="icon" type="image/png" sizes="512x512" href="https://aka.doubaocdn.com/s/S2wRtKRmij">
+<meta name="theme-color" content="#FCF7EE">
+<title>婚礼流程 · 婚音台</title>
+<style>
+  :root{
+    --bg:#F6F3EC; --card:#FFFFFF; --ink:#2C2620; --muted:#8B8172; --line:#E5DFD2;
+    --accent:#A8843F; --accent2:#C9A45E; --danger:#D9534F;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.6;padding-bottom:96px;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(246,243,236,.92);backdrop-filter:saturate(180%) blur(14px);
+    border-bottom:1px solid var(--line);
+    padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
+  }
+  header h1{margin:0;font-size:17px;letter-spacing:.5px}
+  header p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+  main{padding:14px 14px 0}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px;margin-bottom:12px;
+  }
+  .card h2{
+    margin:0 0 10px;font-size:14px;letter-spacing:.5px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 b{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:600;flex:none;
+  }
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+  input[type=text],textarea{
+    width:100%;border:1px solid var(--line);border-radius:12px;background:#FAF8F3;
+    padding:11px 12px;font-size:15px;color:var(--ink);font-family:inherit;outline:none;
+  }
+  textarea{resize:vertical;min-height:70px;line-height:1.6}
+  input[type=text]:focus,textarea:focus{border-color:var(--accent2)}
+  .row2{display:flex;gap:10px}
+  .row2>div{flex:1;min-width:0}
+  /* 日期 */
+  .date-show{
+    border:1px solid var(--line);border-radius:12px;background:#FAF8F3;
+    padding:13px;text-align:center;font-size:17px;letter-spacing:2px;color:var(--ink);
+  }
+  .date-show.empty{color:var(--muted);font-size:14px;letter-spacing:1px}
+  .cal{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px;background:#FDFBF7}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .cal-title{font-size:13px;font-weight:600}
+  .cal-btn{
+    width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;
+    color:var(--ink);font-size:14px;line-height:1;padding:0;
+  }
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+  .cal-w{font-size:11px;color:var(--muted);text-align:center;padding:2px 0}
+  .cal-d{font-size:14px;text-align:center;padding:8px 0;border-radius:9px}
+  .cal-d.today{box-shadow:0 0 0 1px var(--accent2) inset}
+  .cal-d.on{background:var(--accent);color:#fff;font-weight:600}
+  /* 照片 */
+  .photo-row{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+  .photo-thumb{
+    width:54px;height:54px;border-radius:12px;border:1px solid var(--line);
+    background:#F1EDE4 center/cover no-repeat;flex:none;
+  }
+  .btn{
+    border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;
+    padding:9px 14px;font-size:14px;font-family:inherit;
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.ghost{color:var(--muted)}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+  /* 流程列表 */
+  .add-row{display:flex;gap:8px;margin-top:6px}
+  .add-row input{flex:1;min-width:0}
+  .quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .quick button{
+    border:1px dashed var(--line);background:transparent;color:var(--muted);
+    border-radius:9px;padding:6px 10px;font-size:12px;font-family:inherit;
+  }
+  .list{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+  .item{
+    display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;
+    padding:9px 10px;background:#FAF8F3;
+  }
+  .item.sel{border-color:var(--accent);background:#FCF6E9}
+  .item .no{width:22px;flex:none;text-align:center;font-size:12px;font-weight:700;color:var(--accent)}
+  .item .tx{flex:1;min-width:0;font-size:14px;word-break:break-word}
+  .item .ops{display:flex;gap:5px;flex:none}
+  .mini{
+    width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;
+    color:var(--muted);font-size:13px;line-height:1;padding:0;font-family:inherit;
+  }
+  .mini.del{color:var(--danger)}
+  /* 样式 */
+  .styles{display:flex;gap:8px;flex-wrap:wrap}
+  .style-chip{
+    flex:1;min-width:88px;border:1px solid var(--line);background:#FAF8F3;border-radius:12px;
+    padding:10px 8px;font-size:13px;color:var(--muted);font-family:inherit;text-align:center;
+  }
+  .style-chip.on{border-color:var(--accent);color:var(--ink);background:#FCF6E9;font-weight:600}
+  .preview-box{margin-top:12px;display:flex;justify-content:center}
+  #thumb{
+    width:62%;max-width:240px;border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.14);
+    border:1px solid var(--line);display:block;background:#fff;
+  }
+  /* 底部按钮 */
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);
+    background:linear-gradient(to top,rgba(246,243,236,.98),rgba(246,243,236,.86));
+    border-top:1px solid var(--line);
+  }
+  .bar .btn{width:100%;padding:15px;font-size:16px;border-radius:14px}
+  /* 全屏海报 */
+  .sheet{
+    position:fixed;inset:0;z-index:60;background:rgba(20,16,10,.94);
+    display:none;flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
+  }
+  .sheet.show{display:flex}
+  .sheet-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .sheet-body img{
+    max-width:100%;max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);
+    width:auto;height:auto;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.5);
+  }
+  .sheet-foot{display:flex;gap:10px;padding-top:12px}
+  .sheet-foot .btn{flex:1;padding:14px;font-size:15px}
+  .sheet-tip{color:#E8DFCC;font-size:12px;text-align:center;padding-top:8px;line-height:1.5}
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(10px);
+    background:rgba(30,24,16,.9);color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;
+    opacity:0;transition:.22s;z-index:90;max-width:82vw;text-align:center;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>婚礼流程</h1>
+  <p>婚音台 · 婚礼主持鲁勇</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2><b>1</b>婚礼日期</h2>
+    <div class="date-show empty" id="dateShow">还没选日期</div>
+    <div class="cal" id="cal"></div>
+  </section>
+
+  <section class="card">
+    <h2><b>2</b>婚礼信息</h2>
+    <div class="row2">
+      <div><label>新郎</label><input type="text" id="groom" placeholder="沈亦辰"></div>
+      <div><label>新娘</label><input type="text" id="bride" placeholder="顾知夏"></div>
+    </div>
+    <label>酒店 / 场地</label>
+    <input type="text" id="venue" placeholder="中江·凯瑞大酒店 三楼宴会厅">
+    <label>主持人寄语（海报底部）</label>
+    <textarea id="words" placeholder="入场前，先深呼吸，我会在旁边陪着您。"></textarea>
+    <label>封面照片（可选）</label>
+    <div class="photo-row">
+      <div class="photo-thumb" id="thumbPhoto"></div>
+      <button class="btn" id="pickPhoto">从相册选</button>
+      <button class="btn ghost" id="clearPhoto">清除</button>
+      <input type="file" id="filePhoto" accept="image/*" style="display:none">
+    </div>
+    <div class="hint" id="photoTip">没选照片时，海报会用底色占位</div>
+  </section>
+
+  <section class="card">
+    <h2><b>3</b>仪式流程<span class="hint" style="margin:0;font-weight:400" id="count"></span></h2>
+    <div class="add-row">
+      <input type="text" id="newStep" placeholder="输入一句流程，如：父亲交接">
+      <button class="btn primary" id="addStep">添加</button>
+    </div>
+    <div class="quick" id="quick"></div>
+    <div class="list" id="list"></div>
+    <div class="hint">点一行选中，用 ↑ ↓ 调顺序，× 只删这张表里的这一项。</div>
+  </section>
+
+  <section class="card">
+    <h2><b>4</b>海报样式</h2>
+    <div class="styles" id="styles"></div>
+    <div class="preview-box"><canvas id="thumb"></canvas></div>
+  </section>
+</main>
+
+<div class="bar"><button class="btn primary" id="gen">生成海报</button></div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-body"><img id="sheetImg" alt="婚礼流程海报"></div>
+  <div class="sheet-tip">长按图片可保存到相册，也可以点下面的「分享」直接发微信</div>
+  <div class="sheet-foot">
+    <button class="btn" id="closeSheet">返回修改</button>
+    <button class="btn primary" id="shareBtn">分享 / 保存</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================== 状态 ==================== */
+var S = {
+  date:"", groom:"", bride:"", venue:"", words:"",
+  style:"champagne", photo:null, photoName:"", steps:[]
+};
+var DEFAULT_STEPS = ["宾客入席","开场短片","主持人开场","新郎入场","新娘入场","携手登台","婚礼誓言","交换戒指","倒香槟·致谢","父母寄语","新人致谢","礼成退场"];
+var QUICK = ["父亲交接","敬茶","香槟塔","切蛋糕","抛捧花","全场举杯","合影","礼成退场"];
+var STYLES = [
+  {id:"champagne", name:"香槟流光"},
+  {id:"coast",     name:"蓝白海岸"},
+  {id:"midnight",  name:"午夜蓝调"}
+];
+var THEME = {
+  champagne:{ bg1:"#FCF7EE", bg2:"#EFE3CD", ink:"#3E3121", sub:"#8B7659", line:"#C9A45E", accent:"#A8843F", ph1:"#EADDCA", ph2:"#D9C6A8", foot:"#9A8464" },
+  coast:    { bg1:"#FFFFFF", bg2:"#E7F2FC", ink:"#1B3A5C", sub:"#5D7994", line:"#8FBEE3", accent:"#2E6FA8", ph1:"#DFEDF9", ph2:"#C4DDF3", foot:"#6B89A3" },
+  midnight: { bg1:"#152741", bg2:"#070E1A", ink:"#EEF4FC", sub:"#A3B6CC", line:"#C9A45E", accent:"#D9B66D", ph1:"#1E3350", ph2:"#0B1626", foot:"#8FA3B8" }
+};
+var CAL = { y:0, m:0, ready:false };
+var SEL = -1;
+var lastBlob = null;
+var STORE = "hunyintai-flow-v1";
+
+/* ==================== 小工具 ==================== */
+function $(id){ return document.getElementById(id); }
+function pad2(n){ return n < 10 ? ("0" + n) : ("" + n); }
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+}
+function dateText(){
+  if(!S.date) return "";
+  var p = S.date.split("-");
+  if(p.length !== 3) return S.date;
+  return p[0] + " / " + p[1] + " / " + p[2];
+}
+function ensureSteps(){ if(!S.steps.length) S.steps = DEFAULT_STEPS.slice(); }
+
+/* ==================== 存档（本机） ==================== */
+function save(){
+  try{
+    localStorage.setItem(STORE, JSON.stringify({
+      date:S.date, groom:S.groom, bride:S.bride, venue:S.venue, words:S.words,
+      style:S.style, photoName:S.photoName, steps:S.steps
+    }));
+  }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(STORE);
+    if(!raw) return;
+    var s = JSON.parse(raw);
+    S.date = s.date || ""; S.groom = s.groom || ""; S.bride = s.bride || "";
+    S.venue = s.venue || ""; S.words = s.words || "";
+    if(s.style) S.style = s.style;
+    S.photoName = s.photoName || "";
+    if(Array.isArray(s.steps) && s.steps.length) S.steps = s.steps.slice();
+  }catch(e){}
+}
+
+/* ==================== 日历 ==================== */
+function calInit(){
+  if(S.date){
+    var p = S.date.split("-");
+    if(p.length === 3 && p[0].length === 4){ CAL.y = Number(p[0]); CAL.m = Number(p[1]) - 1; }
+  }
+  if(!CAL.y || CAL.m < 0 || CAL.m > 11){
+    var d = new Date();
+    CAL.y = d.getFullYear(); CAL.m = d.getMonth();
+  }
+  CAL.ready = true;
+}
+function calShift(delta){
+  var m = CAL.m + delta, y = CAL.y;
+  if(m < 0){ m = 11; y--; }
+  if(m > 11){ m = 0; y++; }
+  CAL.m = m; CAL.y = y;
+  calRender();
+}
+function calPick(d){
+  S.date = CAL.y + "-" + pad2(CAL.m + 1) + "-" + pad2(d);
+  showDate();
+  calRender();
+  save();
+}
+function showDate(){
+  var el = $("dateShow");
+  if(!S.date){ el.textContent = "还没选日期"; el.classList.add("empty"); }
+  else { el.textContent = dateText(); el.classList.remove("empty"); }
+}
+function calRender(){
+  if(!CAL.ready) calInit();
+  var y = CAL.y, m = CAL.m;
+  var startDay = new Date(y, m, 1).getDay();
+  var days = new Date(y, m + 1, 0).getDate();
+  var today = new Date();
+  var sel = 0;
+  if(S.date){
+    var p = S.date.split("-");
+    if(Number(p[0]) === y && Number(p[1]) === m + 1) sel = Number(p[2]);
+  }
+  var h = '<div class="cal-head">'
+    + '<button class="cal-btn" data-cal="-1">‹</button>'
+    + '<div class="cal-title">' + y + ' 年 ' + (m + 1) + ' 月</div>'
+    + '<button class="cal-btn" data-cal="1">›</button>'
+    + '</div><div class="cal-grid">';
+  ["日","一","二","三","四","五","六"].forEach(function(w){
+    h += '<div class="cal-w"><span>' + w + '</span></div>';
+  });
+  for(var i = 0; i < startDay; i++) h += '<div></div>';
+  for(var d = 1; d <= days; d++){
+    var cls = "cal-d";
+    if(sel === d) cls += " on";
+    if(today.getFullYear() === y && today.getMonth() === m && today.getDate() === d) cls += " today";
+    h += '<div class="' + cls + '" data-day="' + d + '"><span>' + d + '</span></div>';
+  }
+  h += '</div>';
+  $("cal").innerHTML = h;
+}
+
+/* ==================== 流程列表 ==================== */
+function renderQuick(){
+  var h = "";
+  QUICK.forEach(function(t, i){
+    h += '<button data-quick="' + i + '">＋' + t + '</button>';
+  });
+  $("quick").innerHTML = h;
+}
+function renderList(){
+  var box = $("list");
+  $("count").textContent = S.steps.length ? ("共 " + S.steps.length + " 项") : "";
+  if(!S.steps.length){
+    box.innerHTML = '<div class="hint" style="margin:0"><span>还没有流程，先用上面的常用流程加几条。</span></div>';
+    return;
+  }
+  var h = "";
+  for(var i = 0; i < S.steps.length; i++){
+    h += '<div class="item' + (i === SEL ? " sel" : "") + '" data-i="' + i + '">'
+      + '<span class="no">' + pad2(i + 1) + '</span>'
+      + '<span class="tx">' + esc(S.steps[i]) + '</span>'
+      + '<span class="ops">'
+      + '<button class="mini" data-move="' + i + '" data-dir="-1">↑</button>'
+      + '<button class="mini" data-move="' + i + '" data-dir="1">↓</button>'
+      + '<button class="mini del" data-del="' + i + '">×</button>'
+      + '</span></div>';
+  }
+  box.innerHTML = h;
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function addStepText(txt){
+  var v = String(txt || "").trim();
+  if(!v) return;
+  S.steps.push(v);
+  SEL = S.steps.length - 1;
+  renderList();
+  save();
+}
+
+/* ==================== 样式 ==================== */
+function renderStyles(){
+  var h = "";
+  STYLES.forEach(function(s){
+    h += '<button class="style-chip' + (S.style === s.id ? " on" : "") + '" data-style="' + s.id + '">' + s.name + '</button>';
+  });
+  $("styles").innerHTML = h;
+}
+
+/* ==================== 海报绘制 ==================== */
+function roundPath(g, x, y, w, h, r){
+  var rr = Math.min(r, Math.min(w, h) / 2);
+  g.beginPath();
+  g.moveTo(x + rr, y);
+  g.lineTo(x + w - rr, y);
+  g.quadraticCurveTo(x + w, y, x + w, y + rr);
+  g.lineTo(x + w, y + h - rr);
+  g.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  g.lineTo(x + rr, y + h);
+  g.quadraticCurveTo(x, y + h, x, y + h - rr);
+  g.lineTo(x, y + rr);
+  g.quadraticCurveTo(x, y, x + rr, y);
+  g.closePath();
+}
+function wrapText(g, text, maxW){
+  var out = [], line = "";
+  var chars = String(text || "").split("");
+  for(var i = 0; i < chars.length; i++){
+    var t = line + chars[i];
+    if(g.measureText(t).width > maxW && line){ out.push(line); line = chars[i]; }
+    else line = t;
+  }
+  if(line) out.push(line);
+  return out.slice(0, 3);
+}
+/* 照片融进纸面：先画到离屏画布，再用 destination-out 把上下左右擦成渐隐，边缘自然过渡、照片本身颜色一点不改 */
+function drawPhotoBlend(g, img, x, y, w, h){
+  var c = document.createElement("canvas");
+  c.width = Math.max(2, Math.round(w));
+  c.height = Math.max(2, Math.round(h));
+  var o = c.getContext("2d");
+  var iw = img.width, ih = img.height;
+  var s = Math.max(w / iw, h / ih);
+  o.drawImage(img, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s);
+  o.globalCompositeOperation = "destination-out";
+  var topH = h * 0.24, botH = h * 0.30, sideW = w * 0.085;
+  var gt = o.createLinearGradient(0, 0, 0, topH);
+  gt.addColorStop(0, "rgba(0,0,0,1)"); gt.addColorStop(0.34, "rgba(0,0,0,.74)");
+  gt.addColorStop(0.68, "rgba(0,0,0,.28)"); gt.addColorStop(1, "rgba(0,0,0,0)");
+  o.fillStyle = gt; o.fillRect(0, 0, w, topH);
+  var gb = o.createLinearGradient(0, h - botH, 0, h);
+  gb.addColorStop(0, "rgba(0,0,0,0)"); gb.addColorStop(0.32, "rgba(0,0,0,.28)");
+  gb.addColorStop(0.66, "rgba(0,0,0,.74)"); gb.addColorStop(1, "rgba(0,0,0,1)");
+  o.fillStyle = gb; o.fillRect(0, h - botH, w, botH);
+  var gl = o.createLinearGradient(0, 0, sideW, 0);
+  gl.addColorStop(0, "rgba(0,0,0,1)"); gl.addColorStop(0.34, "rgba(0,0,0,.7)");
+  gl.addColorStop(0.68, "rgba(0,0,0,.26)"); gl.addColorStop(1, "rgba(0,0,0,0)");
+  o.fillStyle = gl; o.fillRect(0, 0, sideW, h);
+  var gr = o.createLinearGradient(w - sideW, 0, w, 0);
+  gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.32, "rgba(0,0,0,.26)");
+  gr.addColorStop(0.66, "rgba(0,0,0,.7)"); gr.addColorStop(1, "rgba(0,0,0,1)");
+  o.fillStyle = gr; o.fillRect(w - sideW, 0, sideW, h);
+  g.drawImage(c, x, y);
+}
+function drawPoster(cv, W, H){
+  W = W || 1080; H = H || 1620;
+  cv.width = W; cv.height = H;
+  var g = cv.getContext("2d");
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, W, H);
+  var k = W / 1080;
+  g.scale(k, k);
+
+  var C = THEME[S.style] || THEME.champagne;
+  var CN = '"PingFang SC","Hiragino Sans GB","Heiti SC","Microsoft YaHei",sans-serif';
+  var SERIF = '"Songti SC","STSong","SimSun",serif';
+  var SCRIPT = '"Snell Roundhand","Brush Script MT","Segoe Script",cursive';
+
+  var bg = g.createLinearGradient(0, 0, 648, 1620);
+  bg.addColorStop(0, C.bg1); bg.addColorStop(1, C.bg2);
+  g.fillStyle = bg; g.fillRect(0, 0, 1080, 1620);
+
+  g.strokeStyle = C.line; g.globalAlpha = .55; g.lineWidth = 2;
+  g.strokeRect(34, 34, 1012, 1552);
+  g.globalAlpha = 1;
+  g.textAlign = "center";
+
+  /* 标题 */
+  var t1 = "Wedding", t2 = "T I M E L I N E";
+  if(S.style === "coast"){ t1 = "Forever"; t2 = "W E D D I N G   C E R E M O N Y"; }
+  if(S.style === "midnight"){ t1 = "WEDDING"; t2 = "C E R E M O N Y"; }
+  g.fillStyle = C.ink;
+  if(S.style === "midnight"){
+    g.font = '700 100px ' + SERIF;
+    g.fillText(t1, 540, 158);
+    g.font = 'italic 50px ' + SCRIPT;
+    g.fillText("Ceremony", 540, 224);
+  } else {
+    g.font = 'italic 700 118px ' + SCRIPT;
+    g.fillText(t1, 540, 176);
+    g.fillStyle = C.sub;
+    g.font = '400 29px ' + CN;
+    g.fillText(t2, 540, 234);
+  }
+
+  /* 照片：贴版心满幅、四边渐隐融进纸面，无边框无圆角 */
+  var px = 36, py = 258, pw = 1008, ph = 664;
+  if(S.photo){
+    drawPhotoBlend(g, S.photo, px, py, pw, ph);
+  } else {
+    var pg = g.createLinearGradient(px, py, px + pw, py + ph);
+    pg.addColorStop(0, C.ph1); pg.addColorStop(1, C.ph2);
+    var tmp = document.createElement("canvas");
+    tmp.width = pw; tmp.height = ph;
+    var to = tmp.getContext("2d");
+    to.fillStyle = pg; to.fillRect(0, 0, pw, ph);
+    to.globalCompositeOperation = "destination-out";
+    var tb = to.createLinearGradient(0, ph * 0.62, 0, ph);
+    tb.addColorStop(0, "rgba(0,0,0,0)"); tb.addColorStop(1, "rgba(0,0,0,1)");
+    to.fillStyle = tb; to.fillRect(0, ph * 0.62, pw, ph * 0.38);
+    var tt = to.createLinearGradient(0, 0, 0, ph * 0.16);
+    tt.addColorStop(0, "rgba(0,0,0,1)"); tt.addColorStop(1, "rgba(0,0,0,0)");
+    to.fillStyle = tt; to.fillRect(0, 0, pw, ph * 0.16);
+    g.drawImage(tmp, px, py);
+    g.fillStyle = C.sub; g.font = '400 26px ' + CN;
+    g.fillText("照片位 · 在上面上传新人照片", 540, py + ph * 0.52);
+  }
+
+  /* 名字 + 日期 · 场地（并成一行，跟参考模板一致） */
+  g.fillStyle = C.ink;
+  g.font = '600 56px ' + SERIF;
+  g.fillText((S.groom || "新郎") + "  &  " + (S.bride || "新娘"), 540, 1012);
+
+  var line2 = dateText();
+  if(S.venue) line2 = line2 ? (line2 + "  ·  " + S.venue) : S.venue;
+  g.fillStyle = C.sub;
+  g.font = '400 26px ' + CN;
+  g.fillText(line2 || "—", 540, 1068);
+
+  /* 分隔 + 小标题 */
+  g.strokeStyle = C.line; g.globalAlpha = .6; g.lineWidth = 1.4;
+  g.beginPath();
+  g.moveTo(320, 1108); g.lineTo(492, 1108);
+  g.moveTo(588, 1108); g.lineTo(760, 1108);
+  g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = C.accent;
+  g.font = '600 32px ' + CN;
+  g.fillText("婚礼仪式流程", 540, 1152);
+
+  /* 流程两列 */
+  var steps = S.steps.length ? S.steps : DEFAULT_STEPS;
+  var rows = Math.ceil(steps.length / 2);
+  var top = 1186, bottomLimit = 1442;
+  var rowH = Math.min(56, (bottomLimit - top) / Math.max(rows, 1));
+  var fs = Math.max(17, Math.min(26, Math.round(rowH * 0.56)));
+  var colX = [152, 592];
+  for(var i = 0; i < steps.length; i++){
+    var col = i < rows ? 0 : 1;
+    var row = i < rows ? i : i - rows;
+    var yy = top + row * rowH + rowH * 0.66;
+    g.textAlign = "left";
+    g.fillStyle = C.accent;
+    g.font = '700 ' + Math.round(fs * 0.84) + 'px ' + CN;
+    g.fillText(pad2(i + 1), colX[col], yy);
+    g.fillStyle = C.ink;
+    g.font = '400 ' + fs + 'px ' + CN;
+    var label = steps[i];
+    while(g.measureText(label).width > 330 && label.length > 4) label = label.slice(0, label.length - 1);
+    if(label !== steps[i]) label = label.slice(0, label.length - 1) + "…";
+    g.fillText(label, colX[col] + 44, yy);
+  }
+  g.textAlign = "center";
+
+  /* 主持人寄语 */
+  if(S.words){
+    g.fillStyle = C.accent;
+    g.font = '600 22px ' + CN;
+    g.fillText("主持人寄语", 540, 1478);
+    g.fillStyle = C.sub;
+    g.font = '400 23px ' + CN;
+    var lines = wrapText(g, S.words, 780);
+    for(var j = 0; j < lines.length; j++) g.fillText(lines[j], 540, 1512 + j * 32);
+  }
+
+  /* 页脚 */
+  g.fillStyle = C.foot;
+  g.font = '400 21px ' + CN;
+  g.fillText("婚音台 · 婚礼主持鲁勇", 540, 1580);
+}
+function drawThumb(){
+  var cv = $("thumb");
+  drawPoster(cv, 540, 810);
+}
+
+/* ==================== 事件 ==================== */
+/* 日历 */
+$("cal").addEventListener("click", function(e){
+  var t = e.target.closest("[data-cal],[data-day]");
+  if(!t) return;
+  if(t.hasAttribute("data-cal")) calShift(Number(t.getAttribute("data-cal")));
+  else calPick(Number(t.getAttribute("data-day")));
+});
+/* 输入 */
+["groom","bride","venue","words"].forEach(function(id){
+  var el = $(id);
+  el.addEventListener("input", function(){
+    S[id === "groom" ? "groom" : id === "bride" ? "bride" : id === "venue" ? "venue" : "words"] = el.value.trim();
+    save();
+  });
+});
+/* 照片 */
+$("pickPhoto").addEventListener("click", function(){ $("filePhoto").click(); });
+$("filePhoto").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  if(!f) return;
+  if(!/^image\//.test(f.type)){ toast("请选一张图片"); return; }
+  var fr = new FileReader();
+  fr.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      S.photo = img;
+      S.photoName = f.name;
+      $("thumbPhoto").style.backgroundImage = "url(" + fr.result + ")";
+      $("thumbPhoto").style.backgroundSize = "cover";
+      $("photoTip").textContent = "已选：" + f.name;
+      drawThumb();
+      toast("照片已就位");
+    };
+    img.onerror = function(){ toast("这张图读不出来"); };
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(f);
+});
+$("clearPhoto").addEventListener("click", function(){
+  S.photo = null; S.photoName = "";
+  $("filePhoto").value = "";
+  $("thumbPhoto").style.backgroundImage = "none";
+  $("photoTip").textContent = "没选照片时，海报会用底色占位";
+  drawThumb();
+});
+/* 流程 */
+$("addStep").addEventListener("click", function(){
+  var v = $("newStep").value.trim();
+  if(!v){ toast("先输入一句流程"); return; }
+  addStepText(v);
+  $("newStep").value = "";
+  $("newStep").focus();
+});
+$("newStep").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ e.preventDefault(); $("addStep").click(); }
+});
+$("quick").addEventListener("click", function(e){
+  var t = e.target.closest("[data-quick]");
+  if(!t) return;
+  addStepText(QUICK[Number(t.getAttribute("data-quick"))]);
+});
+$("list").addEventListener("click", function(e){
+  var mv = e.target.closest("[data-move]");
+  if(mv){
+    var i = Number(mv.getAttribute("data-move"));
+    var dir = Number(mv.getAttribute("data-dir"));
+    var j = i + dir;
+    if(j >= 0 && j < S.steps.length){
+      var tmp = S.steps[i]; S.steps[i] = S.steps[j]; S.steps[j] = tmp;
+      SEL = j;
+    }
+    renderList(); save(); return;
+  }
+  var dl = e.target.closest("[data-del]");
+  if(dl){
+    var k = Number(dl.getAttribute("data-del"));
+    S.steps.splice(k, 1);
+    if(SEL >= S.steps.length) SEL = S.steps.length - 1;
+    renderList(); save(); return;
+  }
+  var it = e.target.closest(".item");
+  if(it){
+    SEL = Number(it.getAttribute("data-i"));
+    renderList();
+  }
+});
+/* 样式 */
+$("styles").addEventListener("click", function(e){
+  var t = e.target.closest("[data-style]");
+  if(!t) return;
+  S.style = t.getAttribute("data-style");
+  renderStyles();
+  drawThumb();
+  save();
+});
+/* 生成 / 分享 */
+$("gen").addEventListener("click", function(){
+  if(!S.date){ toast("先选一下婚礼日期"); return; }
+  if(!S.steps.length){ toast("先加几条仪式流程"); return; }
+  var btn = $("gen");
+  btn.disabled = true;
+  btn.textContent = "正在生成…";
+  var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  ready.then(function(){
+    var cv = document.createElement("canvas");
+    drawPoster(cv, 1080, 1620);
+    return new Promise(function(res){
+      cv.toBlob(function(b){ res(b); }, "image/png");
+    });
+  }).then(function(blob){
+    if(!blob){ toast("生成失败，再点一次"); return; }
+    lastBlob = blob;
+    $("sheetImg").src = URL.createObjectURL(blob);
+    $("sheet").classList.add("show");
+  }).catch(function(){
+    toast("生成失败，再点一次");
+  }).then(function(){
+    btn.disabled = false;
+    btn.textContent = "生成海报";
+  });
+});
+$("closeSheet").addEventListener("click", function(){
+  $("sheet").classList.remove("show");
+});
+$("shareBtn").addEventListener("click", function(){
+  if(!lastBlob){ toast("先生成海报"); return; }
+  var name = "婚礼流程-" + (S.date || "未定") + (S.groom ? "-" + S.groom : "") + (S.bride ? "&" + S.bride : "") + ".png";
+  var file;
+  try{ file = new File([lastBlob], name, {type:"image/png"}); }catch(e){ file = null; }
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:"婚礼流程"}).catch(function(){});
+  } else {
+    toast("长按上面的图片，选「存储图像」");
+  }
+});
+
+/* ==================== 启动 ==================== */
+(function boot(){
+  load();
+  ensureSteps();
+  calInit();
+  showDate();
+  calRender();
+  $("groom").value = S.groom;
+  $("bride").value = S.bride;
+  $("venue").value = S.venue;
+  $("words").value = S.words;
+  renderQuick();
+  renderList();
+  renderStyles();
+  drawThumb();
+  if(S.photoName){
+    $("photoTip").textContent = "上次选了「" + S.photoName + "」，如需使用请重新选一次";
+  }
+})();
+</script>
+</body>
+</html>
